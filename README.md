@@ -27,6 +27,8 @@ Os paralelos saem, por defeito, antes do Harmonic EQ (PRE EQ). O botão POST EQ 
 3. Escolhe um preset e ajusta. No módulo COLA, procura GR de -1 a -2 dB (zona marcada).
 4. Liga **MATCH** para comparar com o BYPASS ao mesmo volume.
 
+- Medidores: a zona verde é o sweet spot; a linha marca o alvo (pico -6 dBFS, RMS -12 dBFS) e a zona
+  acende quando o nível está dentro. O pico fica seguro 1,5 s.
 - Knobs e faders: arrastar; Shift para ajuste fino; duplo clique repõe o padrão.
 - A / B comparam duas regulações; **A>B** copia A para B.
 - Oversampling 1x / 2x / 4x. Num PC fraco usa 1x ao produzir e 2x no bounce.

@@ -4,17 +4,18 @@
 
 namespace kui
 {
-const juce::Colour bg     (0xff0c0e0d);
-const juce::Colour panel  (0xff151917);
-const juce::Colour edge   (0xff262d29);
-const juce::Colour green  (0xff39ff88);
-const juce::Colour amber  (0xffffb020);
+const juce::Colour bg     (0xff14181a);
+const juce::Colour panelTop (0xff272d30);
+const juce::Colour panelBot (0xff1a1f21);
+const juce::Colour edge   (0xff394246);
+const juce::Colour green  (0xff45e6a6);
+const juce::Colour amber  (0xffffb340);
 const juce::Colour red    (0xffff4d4d);
 const juce::Colour white  (0xffeef4f0);
-const juce::Colour dim    (0xff7d8a83);
+const juce::Colour dim    (0xff939e9b);
 const juce::Colour well   (0xff080a09);
 
-constexpr int W = 960, H = 560;
+constexpr int W = 960, H = 500;
 
 inline juce::Font font (float h, bool bold = false)
 {
@@ -30,6 +31,7 @@ public:
     void drawLinearSlider (juce::Graphics&, int, int, int, int, float pos, float, float,
                            juce::Slider::SliderStyle, juce::Slider&) override;
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool, bool) override;
+    int getSliderThumbRadius (juce::Slider&) override;
     void drawButtonText (juce::Graphics&, juce::TextButton&, bool, bool) override;
 };
 
@@ -82,21 +84,29 @@ public:
 
 private:
     void timerCallback() override;
-    void paintCanvas (juce::Graphics&);
     void layoutCanvas();
-    void drawMeter (juce::Graphics&, juce::Rectangle<int>, float peak, float rms, bool target);
+    void paintBackdrop (juce::Graphics&);
+    void drawMeter (juce::Graphics&, juce::Rectangle<int>, float peak, float rms);
+    void drawGainReduction (juce::Graphics&);
     void drawEqCurve (juce::Graphics&, juce::Rectangle<float>);
+    void drawPresetName (juce::Graphics&);
 
-    // tudo desenha num canvas fixo, escalado para o tamanho da janela
-    struct Canvas : juce::Component
+    // camada que desenha em coordenadas do canvas
+    struct Layer : juce::Component
     {
+        Layer() { setInterceptsMouseClicks (false, false); }
         std::function<void (juce::Graphics&)> onPaint;
-        void paint (juce::Graphics& g) override { if (onPaint) onPaint (g); }
+        void paint (juce::Graphics& g) override
+        {
+            g.setOrigin (-getX(), -getY());
+            if (onPaint) onPaint (g);
+        }
     };
 
     KapukaAudioProcessor& proc;
     KapukaLnF lnf;
-    Canvas canvas;
+    juce::Component canvas;   // tamanho fixo, escalado para a janela
+    Layer backdrop, inMeterView, outMeterView, grView, curveView, presetView;
 
     Control inGain, outGain, drive, harm, comp, compMix, lift, eq40, eq100, eq1k, eq3k, eq10k, sub, low, loud, grit;
     Toggle drvOn, hpf, harmOn, compOn, liftOn, eqOn, subOn, lowOn, loudOn, gritOn, match, bypass;
@@ -106,7 +116,9 @@ private:
 
     KapukaAudioProcessor::Meters meters {};
     float grShown = 0.0f;
-    int calTicks = 0;
+    int calTicks = 0, shownPreset = -1;
+    float holdIn = 0.0f, holdOut = 0.0f;
+    int holdInTicks = 0, holdOutTicks = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (KapukaEditor)
 };
