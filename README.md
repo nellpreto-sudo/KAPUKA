@@ -10,7 +10,7 @@ reversa e sem código ou dados de plugins comerciais. O som não é uma cópia d
 IN (Input ±18 dB, target meter)
  -> 1 DRIVE   8 estágios de saturação em série, cores A/B/C, Hi-Pass 30 Hz
  -> 2 PESO    harmónicos a partir dos graves, 50 ou 80 Hz
- -> 3 COLA    2:1, attack 30 ms, release automático, side-chain HPF A=100 Hz / B=40 Hz, Mix
+ -> 3 COLA    2:1, attack 30 ms, release automático, GR máximo 2 dB, side-chain HPF A=100 Hz / B=40 Hz, Mix
  -> 4 BRILHO  saturação assimétrica (tipo pêntodo) + excitação de agudos
  -> 5 HARMONIC EQ  40 / 100 / 1k / 3k / 10k, boost 0..6 dB com harmónicos
  + PARALELOS  SUB (<80 Hz) | LOW (200..800 Hz) | GRIT (transientes), somados
@@ -24,7 +24,7 @@ Os paralelos saem, por defeito, antes do Harmonic EQ (PRE EQ). O botão POST EQ 
 
 1. Coloca o KAPUKA no Drum Bus e toca a parte mais forte.
 2. Clica **CAL**: durante 3 s ouve o sinal e ajusta o Input para picos a -6 dBFS.
-3. Escolhe um preset e ajusta. No módulo COLA, procura GR de -1 a -2 dB (zona marcada).
+3. Escolhe um preset e ajusta. O módulo COLA trabalha entre -1 e -2 dB de GR (zona marcada) e nunca passa de -2 dB.
 4. Liga **MATCH** para comparar com o BYPASS ao mesmo volume.
 
 - Medidores: a zona verde é o sweet spot; a linha marca o alvo (pico -6 dBFS, RMS -12 dBFS) e a zona

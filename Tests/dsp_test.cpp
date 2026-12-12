@@ -124,7 +124,22 @@ int main()
         Params p = neutral(); p.compOn = true; p.compMode = mode;
         double gr = 0;
         run (p, d, &gr);
-        check (gr > 0.7 && gr < 3.0, mode == 0 ? "comp A: GR max em bateria calibrada (dB)" : "comp B: GR max em bateria calibrada (dB)", gr);
+        check (gr >= 0.9 && gr <= 2.0, mode == 0 ? "comp A: GR max em bateria calibrada (dB)" : "comp B: GR max em bateria calibrada (dB)", gr);
+    }
+    {   // sinal denso exactamente no alvo: pico -6 dBFS, RMS -12 dBFS
+        Buf dense = sine (150, 0.352);
+        for (size_t i = 0; i < dense.size(); i += 9600) dense[i] = 0.501f;
+        for (int mode = 0; mode < 2; ++mode)
+        {
+            Params p = neutral(); p.compOn = true; p.compMode = mode;
+            double gr = 0;
+            run (p, dense, &gr);
+            check (gr >= 1.0 && gr <= 2.0, "comp: GR no alvo entre 1 e 2 dB", gr);
+            p.comp = 1.0f; p.compMix = 1.0f;
+            Buf hot = dense; for (float& v : hot) v *= 2.0f;
+            run (p, hot, &gr);
+            check (gr <= 2.0, "comp: no maximo e a 0 dBFS nao passa de 2 dB", gr);
+        }
     }
     {
         Params p = neutral(); p.liftOn = true; p.lift = 0.7f;

@@ -192,7 +192,7 @@ public:
         sHpf.target   = (p.driveOn && p.hpf) ? 1.0 : 0.0;
         sHarm.target  = p.harmOn ? p.harm : 0.0;
         sComp.target  = p.compOn ? p.compMix : 0.0;
-        thresholdDb   = -12.0 - 16.0 * p.comp;
+        thresholdDb   = -13.0 - 16.0 * p.comp;
         makeupDb      = 2.0 * p.comp;
         sLift.target  = p.liftOn ? p.lift : 0.0;
         for (int b = 0; b < 5; ++b)
@@ -260,6 +260,7 @@ public:
                 if (2.0 * over > knee)           gr = slope * over;
                 else if (2.0 * over > -knee)     gr = slope * (over + knee * 0.5) * (over + knee * 0.5) / (2.0 * knee);
                 gr = std::max (fast.process (gr), slow.process (gr));
+                if (gr > 1.0) gr = 1.0 + softTanh (gr - 1.0);   // teto: nunca passa de 2 dB
 
                 const double mix = sComp.next (sm);
                 const double g = dbToGain (makeupDb - gr);
