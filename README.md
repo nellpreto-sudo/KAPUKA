@@ -54,3 +54,7 @@ cmake --build build --config Release --target kapuka_dsp_test
 - Tom: o KAPUKA tem um roll-off analógico suave nos agudos (cerca de 2 a 3 dB abaixo dos médios em
   material de banda larga), para soar sedoso e não brilhante. O boost de 10 kHz do Harmonic EQ
   continua a funcionar por cima disso.
+- Preset **Orion Match**: ajustado offline contra uma gravação do Orion e a bateria original (mesmo material):
+  curva dentro de ±1 dB em quase todas as bandas e crest factor de 13,4 dB (Orion 12,9). Sai alto
+  (pico perto de -1 dBFS com o CAL feito): baixa o Output ou liga o MATCH. Vale para esse material e
+  essas definições do Orion; afina de ouvido nas tuas baterias.

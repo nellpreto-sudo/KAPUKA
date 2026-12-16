@@ -18,6 +18,9 @@ inline const std::vector<Preset>& getPresets()
     static const std::vector<Preset> list
     {
         { "Drum Bus Base", {} },
+        { "Orion Match",   { { "color", 2 }, { "drive", 100 }, { "harm", 45 }, { "comp", 30 }, { "lift", 70 },
+                             { "eq40", 2.5f }, { "eq100", 5.5f }, { "eq3k", 1.5f }, { "eq10k", 3.0f }, { "eq20k", 4.0f },
+                             { "sub", 0 }, { "low", 35 }, { "loud", 45 }, { "grit", 15 }, { "parTap", 1 } } },
         { "Trap Pesado",   { { "color", 1 }, { "drive", 60 }, { "harmFreq", 0 }, { "harm", 45 }, { "eq40", 1.5f },
                              { "eq3k", 1.5f }, { "sub", 45 }, { "loud", 50 }, { "grit", 20 } } },
         { "Semba Trap",    { { "color", 2 }, { "drive", 50 }, { "harm", 30 }, { "comp", 45 }, { "eq100", 1.0f },
