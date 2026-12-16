@@ -116,7 +116,7 @@ struct Params
     bool  harmOn = true;   int harmFreq = 1;  float harm = 0.35f;            // 0 = 50 Hz, 1 = 80 Hz
     bool  compOn = true;   int compMode = 1;  float comp = 0.5f, compMix = 0.9f; // 0 = A (SC 100), 1 = B (SC 40)
     bool  liftOn = true;   float lift = 0.3f;
-    bool  eqOn = true;     float eq[5] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.8f };      // dB: 40, 100, 1k, 3k, 10k
+    bool  eqOn = true;     float eq[5] = { 1.0f, 0.0f, 0.0f, 0.5f, 0.0f };      // dB: 40, 100, 1k, 3k, 10k
     bool  tapPostEq = false;
     bool  parOn[4] = { true, true, true, true };                              // sub, low, loud, grit
     float par[4] = { 0.30f, 0.25f, 0.35f, 0.15f };
@@ -136,7 +136,9 @@ public:
         for (auto& c : ch)
         {
             c.hpf.highpass (fs, 30.0, kButter);
-            c.liftHp.highpass (fs, 3500.0, kButter);
+            c.liftHp.highpass (fs, 6000.0, kButter);
+            c.darkLp.lowpass (fs, 11000.0, 0.55);
+            c.darkShelf.peak (fs, 7000.0, 0.5, -1.0);
             c.subLp.lowpass (fs, 80.0, kButter);
             c.lowBp.bandpass (fs, 400.0, 0.667);       // ~200..800 Hz
             c.gritHp.highpass (fs, 150.0, kButter);
@@ -195,6 +197,7 @@ public:
         thresholdDb   = -13.0 - 16.0 * p.comp;
         makeupDb      = 2.0 * p.comp;
         sLift.target  = p.liftOn ? p.lift : 0.0;
+        sDark.target  = (p.driveOn || p.liftOn || p.eqOn) ? 1.0 : 0.0;
         for (int b = 0; b < 5; ++b)
             sEq[(size_t) b].target = p.eqOn ? dbToGain (p.eq[b]) - 1.0 : 0.0;
 
@@ -208,7 +211,7 @@ public:
 
         if (first)
         {
-            for (auto* s : { &driveMakeup, &liftMakeup, &sDrive, &sHpf, &sHarm, &sComp, &sLift,
+            for (auto* s : { &driveMakeup, &liftMakeup, &sDrive, &sHpf, &sDark, &sHarm, &sComp, &sLift,
                              &sSub, &sLow, &sLoud, &sGrit }) s->snap();
             for (auto& s : sEq) s.snap();
             first = false;
@@ -270,7 +273,7 @@ public:
             }
 
             // ---- 4 Brilho (pentodo + ar)   ---- Harmonic EQ
-            const double lift = sLift.next (sm), lMk = liftMakeup.next (sm);
+            const double lift = sLift.next (sm), lMk = liftMakeup.next (sm), dark = sDark.next (sm);
             double eqAmt[5];
             for (int b = 0; b < 5; ++b) eqAmt[b] = sEq[(size_t) b].next (sm);
 
@@ -281,7 +284,13 @@ public:
                 double y = x[c];
                 const double sat = s.dc2.process (liftSat (y) * lMk, dcR);
                 const double air = s.liftHp.process (y);
-                y += lift * (sat - y) + lift * 0.5 * (air + 0.35 * softTanh (3.0 * air));
+                y += lift * (sat - y) + lift * 0.22 * (air + 0.35 * softTanh (3.0 * air));
+
+                {   // roll-off analogico: antes do EQ, para os boosts do EQ continuarem a valer
+                    const double tone = y + 0.3 * dark * (s.darkLp.process (y) - y);
+                    const double shelved = s.darkShelf.process (tone);
+                    y = tone + dark * (shelved - tone);
+                }
 
                 double boost = 0.0;
                 for (int b = 0; b < 5; ++b)
@@ -359,7 +368,7 @@ private:
     struct Channel
     {
         Biquad colorA, colorB, hpf, harmLp1, harmLp2, harmPostHp, harmPostLp, harmBp,
-               scHp, liftHp, subLp, lowBp, gritHp;
+               scHp, liftHp, subLp, lowBp, gritHp, darkLp, darkShelf;
         std::array<Biquad, 5> eqBp;
         Follower harmEnv;
         DcBlock dc1, dc2, dc3, dc4;
@@ -367,7 +376,7 @@ private:
         void reset() noexcept
         {
             for (auto* b : { &colorA, &colorB, &hpf, &harmLp1, &harmLp2, &harmPostHp, &harmPostLp,
-                             &harmBp, &scHp, &liftHp, &subLp, &lowBp, &gritHp }) b->reset();
+                             &harmBp, &scHp, &liftHp, &subLp, &lowBp, &gritHp, &darkLp, &darkShelf }) b->reset();
             for (auto& b : eqBp) b.reset();
             harmEnv.reset();
             dc1 = dc2 = dc3 = dc4 = DcBlock();
@@ -403,7 +412,7 @@ private:
     double fs = 96000.0, sm = 0.001, dcR = 0.999;
     std::array<Channel, 2> ch;
     Shaper stage, liftSat;
-    Smooth driveMakeup, liftMakeup, sDrive, sHpf, sHarm, sComp, sLift, sSub, sLow, sLoud, sGrit;
+    Smooth driveMakeup, liftMakeup, sDrive, sHpf, sDark, sHarm, sComp, sLift, sSub, sLow, sLoud, sGrit;
     std::array<Smooth, 5> sEq;
     Follower fast, slow, subEnv, gritFast, gritSlow;
     double compRms = 0.001, compMs = 0.0, thresholdDb = -14.0, makeupDb = 1.0;

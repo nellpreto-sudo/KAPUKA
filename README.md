@@ -51,3 +51,6 @@ cmake --build build --config Release --target kapuka_dsp_test
 
 - Os valores de saturação, limiar e níveis paralelos são escolhas de projeto, testadas com sinais
   sintéticos. Falta afinar de ouvido com as tuas baterias.
+- Tom: o KAPUKA tem um roll-off analógico suave nos agudos (cerca de 2 a 3 dB abaixo dos médios em
+  material de banda larga), para soar sedoso e não brilhante. O boost de 10 kHz do Harmonic EQ
+  continua a funcionar por cima disso.
