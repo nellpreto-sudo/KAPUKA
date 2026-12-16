@@ -43,7 +43,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout KapukaAudioProcessor::create
     b ("liftOn", "Lift On", true);
     f ("lift", "Lift", 0, 100, 1, pc (d.lift));
 
-    b ("eqOn", "Harmonic EQ On", true);
+    b ("eqOn", "Harmonic EQ On", d.eqOn);
     f ("eq40",  "EQ 40 Hz",  0, 6, 0.1f, d.eq[0]);
     f ("eq100", "EQ 100 Hz", 0, 6, 0.1f, d.eq[1]);
     f ("eq3k",  "EQ 3 kHz",  0, 6, 0.1f, d.eq[2]);
@@ -51,10 +51,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout KapukaAudioProcessor::create
     f ("eq20k", "EQ 20 kHz", 0, 6, 0.1f, d.eq[4]);
 
     c ("parTap", "Parallel Tap", { "Pre EQ", "Post EQ" }, 0);
-    b ("subOn", "Sub On", true);    f ("sub",  "Sub",  0, 100, 1, pc (d.par[0]));
-    b ("lowOn", "Low On", true);    f ("low",  "Low",  0, 100, 1, pc (d.par[1]));
-    b ("loudOn", "Loud On", true);  f ("loud", "Loud", 0, 100, 1, pc (d.par[2]));
-    b ("gritOn", "Grit On", true);  f ("grit", "Grit", 0, 100, 1, pc (d.par[3]));
+    b ("subOn", "Sub On", d.parOn[0]);    f ("sub",  "Sub",  0, 100, 1, pc (d.par[0]));
+    b ("lowOn", "Low On", d.parOn[1]);    f ("low",  "Low",  0, 100, 1, pc (d.par[1]));
+    b ("loudOn", "Loud On", d.parOn[2]);  f ("loud", "Loud", 0, 100, 1, pc (d.par[2]));
+    b ("gritOn", "Grit On", d.parOn[3]);  f ("grit", "Grit", 0, 100, 1, pc (d.par[3]));
 
     b ("match", "Gain Match", false);
     c ("os", "Oversampling", { "1x", "2x", "4x" }, 1);

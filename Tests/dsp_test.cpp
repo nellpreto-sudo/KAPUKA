@@ -121,7 +121,7 @@ int main()
     }
     for (int mode = 0; mode < 2; ++mode)
     {
-        Params p = neutral(); p.compOn = true; p.compMode = mode;
+        Params p = neutral(); p.compOn = true; p.compMode = mode; p.comp = 0.5f;
         double gr = 0;
         run (p, d, &gr);
         check (gr >= 0.9 && gr <= 2.0, mode == 0 ? "comp A: GR max em bateria calibrada (dB)" : "comp B: GR max em bateria calibrada (dB)", gr);
@@ -131,7 +131,7 @@ int main()
         for (size_t i = 0; i < dense.size(); i += 9600) dense[i] = 0.501f;
         for (int mode = 0; mode < 2; ++mode)
         {
-            Params p = neutral(); p.compOn = true; p.compMode = mode;
+            Params p = neutral(); p.compOn = true; p.compMode = mode; p.comp = 0.5f;
             double gr = 0;
             run (p, dense, &gr);
             check (gr >= 1.0 && gr <= 2.0, "comp: GR no alvo entre 1 e 2 dB", gr);
@@ -189,10 +189,10 @@ int main()
         std::printf ("    defeito: pico %.2f dBFS (entrada %.2f), rms %.2f dBFS (entrada %.2f), GR %.2f dB\n",
                      db (peak (o)), db (peak (d)), db (rms (o)), db (rms (d)), gr);
         check (peak (o) < 1.0, "defeito: sem clip", db (peak (o)));
-        check (db (rms (o) / rms (d)) > 1.0, "defeito: mais denso (rms, dB)", db (rms (o) / rms (d)));
+        check (gr >= 1.0 && gr <= 2.0, "defeito: GR entre 1 e 2 dB", gr);
     }
     {   // extremos: tudo no maximo, a 0 dBFS
-        Params p; p.drive = p.harm = p.comp = p.compMix = p.lift = 1.0f;
+        Params p; p.drive = p.harm = p.comp = p.compMix = p.lift = 1.0f; p.eqOn = true; for (bool& on : p.parOn) on = true;
         for (float& v : p.eq) v = 6.0f;
         for (float& v : p.par) v = 1.0f;
         Buf in = d; for (float& v : in) v *= 2.0f;
