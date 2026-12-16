@@ -108,7 +108,7 @@ private:
     juce::Component canvas;   // tamanho fixo, escalado para a janela
     Layer backdrop, inMeterView, outMeterView, grView, curveView, presetView;
 
-    Control inGain, outGain, drive, harm, comp, compMix, lift, eq40, eq100, eq1k, eq3k, eq10k, sub, low, loud, grit;
+    Control inGain, outGain, drive, harm, comp, compMix, lift, eq40, eq100, eq3k, eq10k, eq20k, sub, low, loud, grit;
     Toggle drvOn, hpf, harmOn, compOn, liftOn, eqOn, subOn, lowOn, loudOn, gritOn, match, bypass;
     Segments color, harmFreq, compMode, parTap, os;
 

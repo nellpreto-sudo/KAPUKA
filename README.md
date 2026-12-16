@@ -8,13 +8,13 @@ reversa e sem código ou dados de plugins comerciais. O som não é uma cópia d
 
 ```
 IN (Input ±18 dB, target meter)
- -> 1 DRIVE   8 estágios de saturação em série, cores A/B/C, Hi-Pass 30 Hz
+ -> 1 DRIVE   8 estágios de saturação em série, cores A/B/C, Hi-Pass 25 Hz
  -> 2 PESO    harmónicos a partir dos graves, 50 ou 80 Hz
  -> 3 COLA    2:1, attack 30 ms, release automático, GR máximo 2 dB, side-chain HPF A=100 Hz / B=40 Hz, Mix
  -> 4 BRILHO  saturação assimétrica (tipo pêntodo) + excitação de agudos
- -> 5 HARMONIC EQ  40 / 100 / 1k / 3k / 10k, boost 0..6 dB com harmónicos
+ -> 5 HARMONIC EQ  40 / 100 / 3k / 10k / 20k, boost 0..6 dB com harmónicos
  + PARALELOS  SUB (<80 Hz) | LOW (200..800 Hz) | GRIT (transientes), somados
- -> LOUD      clipper em crossfade: sobe o RMS sem subir o pico
+ -> LOUD      compressão paralela agressiva (tipo all-buttons) + soft clip: sobe o RMS sem subir o pico
 OUT (Output ±18 dB, MATCH)
 ```
 

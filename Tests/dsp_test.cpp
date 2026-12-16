@@ -147,7 +147,7 @@ int main()
         check (g > -3.0 && g < 7.0, "lift: ganho a 8 kHz (dB)", g);
     }
     {
-        const double freqs[5] = { 40, 100, 1000, 3000, 10000 };
+        const double freqs[5] = { 40, 100, 3000, 10000, 19000 };
         for (int b = 0; b < 5; ++b)
         {
             Params p = neutral(); p.eqOn = true;

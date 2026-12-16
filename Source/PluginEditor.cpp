@@ -278,15 +278,15 @@ KapukaEditor::KapukaEditor (KapukaAudioProcessor& p)
       lift    (p.apvts, "lift",    "LIFT", " %", green),
       eq40    (p.apvts, "eq40",    "40 Hz",  " dB", green),
       eq100   (p.apvts, "eq100",   "100 Hz", " dB", green),
-      eq1k    (p.apvts, "eq1k",    "1 kHz",  " dB", green),
       eq3k    (p.apvts, "eq3k",    "3 kHz",  " dB", green),
       eq10k   (p.apvts, "eq10k",   "10 kHz", " dB", green),
+      eq20k   (p.apvts, "eq20k",   "20 kHz", " dB", green),
       sub     (p.apvts, "sub",     "SUB",  "", green, true),
       low     (p.apvts, "low",     "LOW",  "", green, true),
       loud    (p.apvts, "loud",    "LOUD", "", green, true),
       grit    (p.apvts, "grit",    "GRIT", "", green, true),
       drvOn  (p.apvts, "drvOn",  {}, green),
-      hpf    (p.apvts, "hpf",    "HI-PASS 30", green),
+      hpf    (p.apvts, "hpf",    "HI-PASS 25", green),
       harmOn (p.apvts, "harmOn", {}, green),
       compOn (p.apvts, "compOn", {}, green),
       liftOn (p.apvts, "liftOn", {}, green),
@@ -317,13 +317,13 @@ KapukaEditor::KapukaEditor (KapukaAudioProcessor& p)
         canvas.addAndMakeVisible (layer);
 
     for (juce::Component* c : std::initializer_list<juce::Component*> {
-             &inGain, &outGain, &drive, &harm, &comp, &compMix, &lift, &eq40, &eq100, &eq1k, &eq3k, &eq10k,
+             &inGain, &outGain, &drive, &harm, &comp, &compMix, &lift, &eq40, &eq100, &eq3k, &eq10k, &eq20k,
              &sub, &low, &loud, &grit, &drvOn, &hpf, &harmOn, &compOn, &liftOn, &eqOn, &subOn, &lowOn, &loudOn,
              &gritOn, &match, &bypass, &color, &harmFreq, &compMode, &parTap, &os,
              &prevPreset, &nextPreset, &slotA, &slotB, &copyAB, &cal })
         canvas.addAndMakeVisible (c);
 
-    for (auto* e : { &eq40, &eq100, &eq1k, &eq3k, &eq10k })
+    for (auto* e : { &eq40, &eq100, &eq3k, &eq10k, &eq20k })
         e->slider.onValueChange = [this, e] { e->repaint(); curveView.repaint(); };
 
     const int n = (int) kapuka::getPresets().size();
@@ -396,7 +396,7 @@ void KapukaEditor::layoutCanvas()
     eqOn.setBounds (eqR.getRight() - 30, eqR.getY() + 4, 24, 24);
     const int eqX[] = { 160, 244, 330, 415, 502 };
     int i = 0;
-    for (auto* e : { &eq40, &eq100, &eq1k, &eq3k, &eq10k })
+    for (auto* e : { &eq40, &eq100, &eq3k, &eq10k, &eq20k })
         e->setBounds (eqX[i++] - 36, 394, 72, 92);
 
     parTap.setBounds (parR.getRight() - 142, parR.getY() + 5, 134, 23);
@@ -507,9 +507,9 @@ void KapukaEditor::drawEqCurve (juce::Graphics& g, juce::Rectangle<float> r)
     g.setColour (well);
     g.fillRoundedRectangle (r, 4.0f);
 
-    const float freqs[] = { 40.0f, 100.0f, 1000.0f, 3000.0f, 10000.0f };
-    const float widths[] = { 0.7f, 0.75f, 0.8f, 0.7f, 1.0f };   // em oitavas
-    const Control* c[] = { &eq40, &eq100, &eq1k, &eq3k, &eq10k };
+    const float freqs[] = { 40.0f, 100.0f, 3000.0f, 10000.0f, 19000.0f };
+    const float widths[] = { 0.7f, 0.75f, 0.7f, 1.0f, 0.5f };   // em oitavas
+    const Control* c[] = { &eq40, &eq100, &eq3k, &eq10k, &eq20k };
     const auto xOf = [&r] (float f) { return r.getX() + r.getWidth() * std::log (f / 20.0f) / std::log (1000.0f); };
 
     g.setColour (juce::Colour (0xff1c2523));

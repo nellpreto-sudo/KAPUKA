@@ -46,9 +46,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout KapukaAudioProcessor::create
     b ("eqOn", "Harmonic EQ On", true);
     f ("eq40",  "EQ 40 Hz",  0, 6, 0.1f, d.eq[0]);
     f ("eq100", "EQ 100 Hz", 0, 6, 0.1f, d.eq[1]);
-    f ("eq1k",  "EQ 1 kHz",  0, 6, 0.1f, d.eq[2]);
-    f ("eq3k",  "EQ 3 kHz",  0, 6, 0.1f, d.eq[3]);
-    f ("eq10k", "EQ 10 kHz", 0, 6, 0.1f, d.eq[4]);
+    f ("eq3k",  "EQ 3 kHz",  0, 6, 0.1f, d.eq[2]);
+    f ("eq10k", "EQ 10 kHz", 0, 6, 0.1f, d.eq[3]);
+    f ("eq20k", "EQ 20 kHz", 0, 6, 0.1f, d.eq[4]);
 
     c ("parTap", "Parallel Tap", { "Pre EQ", "Post EQ" }, 0);
     b ("subOn", "Sub On", true);    f ("sub",  "Sub",  0, 100, 1, pc (d.par[0]));
@@ -96,7 +96,7 @@ kapuka::Params KapukaAudioProcessor::readParams() const
     p.comp = v ("comp") * 0.01f;  p.compMix = v ("compMix") * 0.01f;
     p.liftOn = on ("liftOn");  p.lift = v ("lift") * 0.01f;
     p.eqOn = on ("eqOn");
-    p.eq[0] = v ("eq40"); p.eq[1] = v ("eq100"); p.eq[2] = v ("eq1k"); p.eq[3] = v ("eq3k"); p.eq[4] = v ("eq10k");
+    p.eq[0] = v ("eq40"); p.eq[1] = v ("eq100"); p.eq[2] = v ("eq3k"); p.eq[3] = v ("eq10k"); p.eq[4] = v ("eq20k");
     p.tapPostEq = v ("parTap") > 0.5f;
     p.parOn[0] = on ("subOn"); p.parOn[1] = on ("lowOn"); p.parOn[2] = on ("loudOn"); p.parOn[3] = on ("gritOn");
     p.par[0] = v ("sub") * 0.01f; p.par[1] = v ("low") * 0.01f; p.par[2] = v ("loud") * 0.01f; p.par[3] = v ("grit") * 0.01f;

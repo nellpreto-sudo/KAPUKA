@@ -116,7 +116,7 @@ struct Params
     bool  harmOn = true;   int harmFreq = 1;  float harm = 0.35f;            // 0 = 50 Hz, 1 = 80 Hz
     bool  compOn = true;   int compMode = 1;  float comp = 0.5f, compMix = 0.9f; // 0 = A (SC 100), 1 = B (SC 40)
     bool  liftOn = true;   float lift = 0.3f;
-    bool  eqOn = true;     float eq[5] = { 1.0f, 0.0f, 0.0f, 0.5f, 0.0f };      // dB: 40, 100, 1k, 3k, 10k
+    bool  eqOn = true;     float eq[5] = { 1.0f, 0.0f, 0.5f, 0.0f, 0.0f };      // dB: 40, 100, 3k, 10k, 20k
     bool  tapPostEq = false;
     bool  parOn[4] = { true, true, true, true };                              // sub, low, loud, grit
     float par[4] = { 0.30f, 0.25f, 0.35f, 0.15f };
@@ -135,7 +135,7 @@ public:
 
         for (auto& c : ch)
         {
-            c.hpf.highpass (fs, 30.0, kButter);
+            c.hpf.highpass (fs, 25.0, kButter);
             c.liftHp.highpass (fs, 6000.0, kButter);
             c.darkLp.lowpass (fs, 11000.0, 0.55);
             c.darkShelf.peak (fs, 7000.0, 0.5, -1.0);
@@ -144,9 +144,9 @@ public:
             c.gritHp.highpass (fs, 150.0, kButter);
             c.eqBp[0].bandpass (fs, 40.0, 1.0);
             c.eqBp[1].bandpass (fs, 100.0, 0.9);
-            c.eqBp[2].bandpass (fs, 1000.0, 0.8);
-            c.eqBp[3].bandpass (fs, 3000.0, 1.0);
-            c.eqBp[4].bandpass (fs, 10000.0, 0.6);
+            c.eqBp[2].bandpass (fs, 3000.0, 1.0);
+            c.eqBp[3].bandpass (fs, 10000.0, 0.6);
+            c.eqBp[4].bandpass (fs, 20000.0, 0.6);
         }
 
         dcR = 1.0 - 2.0 * kPi * 5.0 / fs;
@@ -156,6 +156,7 @@ public:
         subEnv.set (fs, 5.0, 120.0);
         gritFast.set (fs, 0.3, 30.0);
         gritSlow.set (fs, 15.0, 100.0);
+        loudEnv.set (fs, 0.5, 70.0);
         loudRel = std::exp (-1.0 / (0.2 * fs));
         lastColor = lastHarmF = lastCompMode = -1;
         first = true;
@@ -165,7 +166,7 @@ public:
     void reset() noexcept
     {
         for (auto& c : ch) c.reset();
-        fast.reset(); slow.reset(); subEnv.reset(); gritFast.reset(); gritSlow.reset();
+        fast.reset(); slow.reset(); subEnv.reset(); gritFast.reset(); gritSlow.reset(); loudEnv.reset();
         compMs = 0.0; loudPk = 0.0; blockGr = 0.0;
     }
 
@@ -284,7 +285,7 @@ public:
                 double y = x[c];
                 const double sat = s.dc2.process (liftSat (y) * lMk, dcR);
                 const double air = s.liftHp.process (y);
-                y += lift * (sat - y) + lift * 0.22 * (air + 0.35 * softTanh (3.0 * air));
+                y += 0.8 * lift * (sat - y) + lift * 0.22 * (air + 0.35 * softTanh (3.0 * air));
 
                 {   // roll-off analogico: antes do EQ, para os boosts do EQ continuarem a valer
                     const double tone = y + 0.3 * dark * (s.darkLp.process (y) - y);
@@ -326,22 +327,29 @@ public:
                     auto& s = ch[(size_t) c];
                     const double subSat = softTanh (2.2 * sub[c] * subGain) / 1.4;
                     const double lowSig = lowShaper (s.lowBp.process (tap[c]));
-                    const double gritSat = s.dc4.process (softTanh (4.0 * grit[c] + 0.25) - softTanh (0.25), dcR)
-                                           * 0.45 * (0.35 + 1.3 * trans);
+                    const double gritSat = s.dc4.process (softTanh (8.0 * grit[c] + 0.35) - softTanh (0.35), dcR)
+                                           * 0.5 * (0.45 + 1.4 * trans);
                     mainOut[c] += gSub * subSat + gLow * lowSig + gGrit * gritSat;
                 }
             }
 
-            // ---- paralelo LOUD: clipper em crossfade; nunca ultrapassa o pico de entrada
+            // ---- paralelo LOUD: compressao paralela agressiva (tipo all-buttons), peak-safe
             {
                 const double loud = sLoud.next (sm);
                 loudPk = std::max (std::max (std::abs (mainOut[0]), std::abs (mainOut[1])), loudPk * loudRel);
+                const double env = loudEnv.process (std::max (std::abs (mainOut[0]), std::abs (mainOut[1])));
                 if (loudPk > 1.0e-6)
+                {
+                    // limiar 15 dB abaixo do pico recente, ratio ~10:1, ataque 0,5 ms, release 70 ms
+                    const double over = 20.0 * std::log10 ((env + 1.0e-9) / (loudPk * 0.178));
+                    const double gr = over > 0.0 ? over * 0.9 : 0.0;
+                    const double g = dbToGain (15.0 - gr);   // makeup agressivo: a 0 dB do pico o ganho fica ~+1,5 dB
                     for (int c = 0; c < 2; ++c)
                     {
-                        const double z = std::tanh (2.8 * mainOut[c] / loudPk) * loudPk;
+                        const double z = std::tanh (mainOut[c] * g / loudPk) * loudPk;
                         mainOut[c] += loud * (z - mainOut[c]);
                     }
+                }
             }
 
             L[i] = (float) mainOut[0];
@@ -414,7 +422,7 @@ private:
     Shaper stage, liftSat;
     Smooth driveMakeup, liftMakeup, sDrive, sHpf, sDark, sHarm, sComp, sLift, sSub, sLow, sLoud, sGrit;
     std::array<Smooth, 5> sEq;
-    Follower fast, slow, subEnv, gritFast, gritSlow;
+    Follower fast, slow, subEnv, gritFast, gritSlow, loudEnv;
     double compRms = 0.001, compMs = 0.0, thresholdDb = -14.0, makeupDb = 1.0;
     double loudPk = 0.0, loudRel = 0.999, blockGr = 0.0;
     int lastColor = -1, lastHarmF = -1, lastCompMode = -1;
