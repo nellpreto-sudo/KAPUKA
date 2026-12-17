@@ -14,6 +14,8 @@ namespace kapuka
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kButter = 0.70710678118;
 
+inline double kBodyGain = 1.2;   // reforco de corpo do modulo Harmonics
+
 inline double dbToGain (double db) { return std::pow (10.0, db / 20.0); }
 
 // tanh rapido (Pade), monotono e limitado a +-1
@@ -250,7 +252,7 @@ public:
                 const double u = std::max (-1.0, std::min (1.0, low / (env + 1.0e-6)));
                 double h = env * (0.65 * (2.0 * u * u - 1.0) + 0.35 * (4.0 * u * u * u - 3.0 * u));
                 h = s.harmPostLp.process (s.harmPostHp.process (h));
-                y += harm * (1.3 * h + 0.35 * s.harmBp.process (y));
+                y += harm * (1.3 * h + 0.35 * s.harmBp.process (y) + kBodyGain * s.harmBody.process (y));
                 x[c] = y;
             }
 
@@ -375,7 +377,7 @@ private:
 
     struct Channel
     {
-        Biquad colorA, colorB, hpf, harmLp1, harmLp2, harmPostHp, harmPostLp, harmBp,
+        Biquad colorA, colorB, hpf, harmLp1, harmLp2, harmPostHp, harmPostLp, harmBp, harmBody,
                scHp, liftHp, subLp, lowBp, gritHp, darkLp, darkShelf;
         std::array<Biquad, 5> eqBp;
         Follower harmEnv;
@@ -384,7 +386,7 @@ private:
         void reset() noexcept
         {
             for (auto* b : { &colorA, &colorB, &hpf, &harmLp1, &harmLp2, &harmPostHp, &harmPostLp,
-                             &harmBp, &scHp, &liftHp, &subLp, &lowBp, &gritHp, &darkLp, &darkShelf }) b->reset();
+                             &harmBody, &harmBp, &scHp, &liftHp, &subLp, &lowBp, &gritHp, &darkLp, &darkShelf }) b->reset();
             for (auto& b : eqBp) b.reset();
             harmEnv.reset();
             dc1 = dc2 = dc3 = dc4 = DcBlock();
@@ -412,6 +414,7 @@ private:
             c.harmPostHp.highpass (fs, f0 * 1.4, kButter);
             c.harmPostLp.lowpass (fs, f0 * 6.0, kButter);
             c.harmBp.bandpass (fs, f0, 1.2);
+            c.harmBody.bandpass (fs, index == 0 ? 100.0 : 130.0, 0.7);   // corpo: 100 a 200 Hz
             c.harmEnv.set (fs, 2.0, 80.0);
         }
         lastHarmF = index;

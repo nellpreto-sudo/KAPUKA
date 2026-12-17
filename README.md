@@ -59,3 +59,5 @@ cmake --build build --config Release --target kapuka_dsp_test
   (Drive, Harmonics, Compressão, Lift), com EQ e paralelos desligados (liga-os no painel quando quiseres).
   Resultado nesse material: erro de curva de cerca de 1,3 dB e crest factor de 14,0 dB (Orion 12,9).
   O preset **Drum Bus Base** guarda o som anterior, com EQ e paralelos ligados.
+- Peso: o módulo Harmonics tem um reforço de corpo (100 a 200 Hz) que sobe com o botão HARMONICS. Ajustado contra o
+  Orion: erro entre 63 e 250 Hz abaixo de 1 dB nesse material, com o erro médio da curva em cerca de 0,7 dB.
