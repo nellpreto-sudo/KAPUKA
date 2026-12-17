@@ -61,3 +61,5 @@ cmake --build build --config Release --target kapuka_dsp_test
   O preset **Drum Bus Base** guarda o som anterior, com EQ e paralelos ligados.
 - Peso: o módulo Harmonics tem um reforço de corpo (100 a 200 Hz) que sobe com o botão HARMONICS. Ajustado contra o
   Orion: erro entre 63 e 250 Hz abaixo de 1 dB nesse material, com o erro médio da curva em cerca de 0,7 dB.
+- Densidade: no fim da cadeia em série há um soft clip relativo ao pico recente, ligado ao Drive. Sobe o nível
+  médio sem subir os picos. Ajustado contra o Orion: crest factor de cerca de 12,9 dB nesse material.

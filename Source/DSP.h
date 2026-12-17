@@ -14,6 +14,7 @@ namespace kapuka
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kButter = 0.70710678118;
 
+inline double kDensity = 0.5, kDensGain = 1.6;   // densidade em serie (soft clip relativo ao pico)
 inline double kBodyGain = 1.2;   // reforco de corpo do modulo Harmonics
 
 inline double dbToGain (double db) { return std::pow (10.0, db / 20.0); }
@@ -160,6 +161,7 @@ public:
         gritSlow.set (fs, 15.0, 100.0);
         loudEnv.set (fs, 0.5, 70.0);
         loudRel = std::exp (-1.0 / (0.2 * fs));
+        serRel = std::exp (-1.0 / (0.25 * fs));
         lastColor = lastHarmF = lastCompMode = -1;
         first = true;
         reset();
@@ -169,7 +171,7 @@ public:
     {
         for (auto& c : ch) c.reset();
         fast.reset(); slow.reset(); subEnv.reset(); gritFast.reset(); gritSlow.reset(); loudEnv.reset();
-        compMs = 0.0; loudPk = 0.0; blockGr = 0.0;
+        compMs = 0.0; loudPk = 0.0; blockGr = 0.0; serPk = 0.0;
     }
 
     void setParams (const Params& p) noexcept
@@ -273,6 +275,18 @@ public:
                 blockGr = std::max (blockGr, mix > 0.001 ? gr * mix : 0.0);
                 x[0] *= 1.0 + mix * (g - 1.0);
                 x[1] *= 1.0 + mix * (g - 1.0);
+            }
+
+            // ---- densidade em serie: soft clip relativo ao pico recente; o pico nao sobe
+            {
+                serPk = std::max (std::max (std::abs (x[0]), std::abs (x[1])), serPk * serRel);
+                const double a = kDensity * dMix;
+                if (serPk > 1.0e-6 && a > 0.0)
+                {
+                    const double norm = serPk / std::tanh (kDensGain);
+                    for (int c = 0; c < 2; ++c)
+                        x[c] += a * (std::tanh (kDensGain * x[c] / serPk) * norm - x[c]);
+                }
             }
 
             // ---- 4 Brilho (pentodo + ar)   ---- Harmonic EQ
@@ -427,7 +441,7 @@ private:
     std::array<Smooth, 5> sEq;
     Follower fast, slow, subEnv, gritFast, gritSlow, loudEnv;
     double compRms = 0.001, compMs = 0.0, thresholdDb = -14.0, makeupDb = 1.0;
-    double loudPk = 0.0, loudRel = 0.999, blockGr = 0.0;
+    double loudPk = 0.0, loudRel = 0.999, blockGr = 0.0, serPk = 0.0, serRel = 0.9998;
     int lastColor = -1, lastHarmF = -1, lastCompMode = -1;
     bool tapPost = false, first = true;
 };

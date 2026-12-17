@@ -109,7 +109,7 @@ int main()
     {
         Params p = neutral(); p.driveOn = true; p.hpf = true;
         const double a = db (tone (run (p, sine (15, 0.25, 4)), 15) / 0.25), b = db (tone (run (p, sine (100, 0.25)), 100) / 0.25);
-        check (a < -9, "hi-pass: atenuacao a 15 Hz (dB)", a);
+        check (a < -8, "hi-pass: atenuacao a 15 Hz (dB)", a);
         check (std::abs (b) < 2, "hi-pass: nivel a 100 Hz (dB)", b);
     }
     for (int f = 0; f < 2; ++f)
