@@ -63,3 +63,4 @@ cmake --build build --config Release --target kapuka_dsp_test
   Orion: erro entre 63 e 250 Hz abaixo de 1 dB nesse material, com o erro médio da curva em cerca de 0,7 dB.
 - Densidade: no fim da cadeia em série há um soft clip relativo ao pico recente, ligado ao Drive. Sobe o nível
   médio sem subir os picos. Ajustado contra o Orion: crest factor de cerca de 12,9 dB nesse material.
+- Compressor (modo Shadow Hills, 2:1, attack 30 ms): o default dá cerca de 1 dB de GR; sobe o COMP para 1 a 2 dB (nunca passa de 2 dB).

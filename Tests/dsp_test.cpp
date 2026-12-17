@@ -189,7 +189,7 @@ int main()
         std::printf ("    defeito: pico %.2f dBFS (entrada %.2f), rms %.2f dBFS (entrada %.2f), GR %.2f dB\n",
                      db (peak (o)), db (peak (d)), db (rms (o)), db (rms (d)), gr);
         check (peak (o) < 1.0, "defeito: sem clip", db (peak (o)));
-        check (gr >= 1.0 && gr <= 2.0, "defeito: GR entre 1 e 2 dB", gr);
+        check (gr >= 0.7 && gr <= 1.5, "defeito: GR cerca de 1 dB", gr);
     }
     {   // extremos: tudo no maximo, a 0 dBFS
         Params p; p.drive = p.harm = p.comp = p.compMix = p.lift = 1.0f; p.eqOn = true; for (bool& on : p.parOn) on = true;

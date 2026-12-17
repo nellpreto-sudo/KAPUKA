@@ -117,7 +117,7 @@ struct Params
 {
     bool  driveOn = true;  int color = 0;  float drive = 0.8f;  bool hpf = true;
     bool  harmOn = true;   int harmFreq = 1;  float harm = 0.35f;            // 0 = 50 Hz, 1 = 80 Hz
-    bool  compOn = true;   int compMode = 1;  float comp = 0.4f, compMix = 0.9f; // 0 = A (SC 100), 1 = B (SC 40)
+    bool  compOn = true;   int compMode = 1;  float comp = 0.08f, compMix = 0.9f; // 0 = A (SC 100), 1 = B (SC 40)
     bool  liftOn = true;   float lift = 0.3f;
     bool  eqOn = false;     float eq[5] = { 1.0f, 0.0f, 0.5f, 0.0f, 0.0f };      // dB: 40, 100, 3k, 10k, 20k
     bool  tapPostEq = false;
